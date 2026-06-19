@@ -1,0 +1,4 @@
+display_name: Replace Me
+short_description: Replace this with a short human-facing skill summary.
+default_prompt: Use this skill to handle the matching task.
+

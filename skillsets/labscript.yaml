@@ -1,0 +1,8 @@
+name: labscript
+description: Skills commonly used while working on the labscript suite.
+skills:
+  - skills/engineering/labscript-narrow-patch
+  - skills/engineering/hyde-code-review
+  - skills/engineering/hyde-simplify
+  - skills/engineering/tdd
+  - skills/engineering/test-cleanup

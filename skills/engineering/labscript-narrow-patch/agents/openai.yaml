@@ -1,0 +1,4 @@
+interface:
+  display_name: "Labscript Narrow Patch"
+  short_description: "Keep labscript feature patches narrow"
+  default_prompt: "Use $labscript-narrow-patch to add this labscript feature with the smallest clear patch."

@@ -1,0 +1,327 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+usage:
+  spielman-skills list-skills
+  spielman-skills list-skillsets
+  spielman-skills install-skills [--project PATH] SKILL [SKILL...]
+  spielman-skills install-skillsets [--project PATH] SKILLSET [SKILLSET...]
+
+Skills may be named by basename, such as "tdd", or by repo-relative path,
+such as "skills/engineering/tdd".
+
+Skillsets may be named by basename, such as "labscript", or by repo-relative
+path, such as "skillsets/labscript.yaml".
+EOF
+}
+
+resolve_self() {
+  local source="$1"
+  local dir target
+  while [ -L "$source" ]; do
+    dir="$(cd -P "$(dirname "$source")" >/dev/null 2>&1 && pwd)"
+    target="$(readlink "$source")"
+    if [[ "$target" == /* ]]; then
+      source="$target"
+    else
+      source="$dir/$target"
+    fi
+  done
+  cd -P "$(dirname "$source")" >/dev/null 2>&1 && pwd
+}
+
+SCRIPT_DIR="$(resolve_self "${BASH_SOURCE[0]}")"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." >/dev/null 2>&1 && pwd)"
+SKILLS_DIR="$REPO_ROOT/skills"
+SKILLSETS_DIR="$REPO_ROOT/skillsets"
+
+frontmatter_value() {
+  local file="$1"
+  local key="$2"
+  awk -v key="$key" '
+    $0 == "---" { count++; next }
+    count == 1 && $0 !~ /^[[:space:]]/ {
+      prefix = key ":"
+      if (index($0, prefix) == 1) {
+        sub("^[^:]+:[[:space:]]*", "", $0)
+        gsub(/^["'\''"]|["'\''"]$/, "", $0)
+        print
+        exit
+      }
+    }
+    count == 2 { exit }
+  ' "$file"
+}
+
+yaml_top_value() {
+  local file="$1"
+  local key="$2"
+  awk -v key="$key" '
+    $0 !~ /^[[:space:]]/ {
+      prefix = key ":"
+      if (index($0, prefix) == 1) {
+        sub("^[^:]+:[[:space:]]*", "", $0)
+        gsub(/^["'\''"]|["'\''"]$/, "", $0)
+        print
+        exit
+      }
+    }
+  ' "$file"
+}
+
+abs_path() {
+  local path="$1"
+  if [ -d "$path" ]; then
+    cd "$path" >/dev/null 2>&1 && pwd
+  else
+    local dir base
+    dir="$(dirname "$path")"
+    base="$(basename "$path")"
+    printf '%s/%s\n' "$(cd "$dir" >/dev/null 2>&1 && pwd)" "$base"
+  fi
+}
+
+list_skills() {
+  find "$SKILLS_DIR" -name SKILL.md -type f | sort | while IFS= read -r skill_md; do
+    local dir rel name description
+    dir="$(dirname "$skill_md")"
+    rel="${dir#"$REPO_ROOT"/}"
+    name="$(frontmatter_value "$skill_md" name)"
+    description="$(frontmatter_value "$skill_md" description)"
+    printf '%s\n' "$rel"
+    printf '  name: %s\n' "${name:-$(basename "$dir")}"
+    if [ -n "$description" ]; then
+      printf '  description: %s\n' "$description"
+    fi
+  done
+}
+
+list_skillsets() {
+  find "$SKILLSETS_DIR" -maxdepth 1 -name '*.yaml' -type f | sort | while IFS= read -r skillset; do
+    local name description
+    name="$(yaml_top_value "$skillset" name)"
+    description="$(yaml_top_value "$skillset" description)"
+    printf '%s\n' "${name:-$(basename "$skillset" .yaml)}"
+    printf '  path: %s\n' "${skillset#"$REPO_ROOT"/}"
+    if [ -n "$description" ]; then
+      printf '  description: %s\n' "$description"
+    fi
+  done
+}
+
+resolve_skill() {
+  local request="$1"
+  local candidate
+
+  if [[ "$request" == /* ]]; then
+    candidate="$request"
+  else
+    candidate="$REPO_ROOT/$request"
+  fi
+
+  if [ -d "$candidate" ] && [ -f "$candidate/SKILL.md" ]; then
+    abs_path "$candidate"
+    return 0
+  fi
+
+  local matches=()
+  while IFS= read -r skill_md; do
+    local dir
+    dir="$(dirname "$skill_md")"
+    if [ "$(basename "$dir")" = "$request" ]; then
+      matches+=("$dir")
+    fi
+  done < <(find "$SKILLS_DIR" -name SKILL.md -type f | sort)
+
+  if [ "${#matches[@]}" -eq 1 ]; then
+    abs_path "${matches[0]}"
+    return 0
+  fi
+
+  if [ "${#matches[@]}" -gt 1 ]; then
+    printf 'error: ambiguous skill %s\n' "$request" >&2
+    printf 'matches:\n' >&2
+    printf '  %s\n' "${matches[@]#"$REPO_ROOT"/}" >&2
+    return 1
+  fi
+
+  printf 'error: skill not found: %s\n' "$request" >&2
+  return 1
+}
+
+resolve_skillset() {
+  local request="$1"
+  local candidate
+
+  if [[ "$request" == /* ]]; then
+    candidate="$request"
+  else
+    candidate="$REPO_ROOT/$request"
+  fi
+
+  if [ -f "$candidate" ]; then
+    abs_path "$candidate"
+    return 0
+  fi
+
+  candidate="$SKILLSETS_DIR/$request"
+  if [ -f "$candidate" ]; then
+    abs_path "$candidate"
+    return 0
+  fi
+
+  candidate="$SKILLSETS_DIR/$request.yaml"
+  if [ -f "$candidate" ]; then
+    abs_path "$candidate"
+    return 0
+  fi
+
+  printf 'error: skillset not found: %s\n' "$request" >&2
+  return 1
+}
+
+skill_paths_from_skillset() {
+  local skillset="$1"
+  awk '
+    /^[[:space:]]*skills:[[:space:]]*$/ { in_skills = 1; next }
+    in_skills && /^[^[:space:]-]/ { exit }
+    in_skills && /^[[:space:]]*-[[:space:]]*/ {
+      sub(/^[[:space:]]*-[[:space:]]*/, "", $0)
+      sub(/[[:space:]]*#.*/, "", $0)
+      gsub(/^["'\''"]|["'\''"]$/, "", $0)
+      if ($0 != "") print
+    }
+  ' "$skillset"
+}
+
+install_skill_dir() {
+  local source="$1"
+  local project="$2"
+  local dest_root dest name
+
+  name="$(frontmatter_value "$source/SKILL.md" name)"
+  if [ -z "$name" ]; then
+    name="$(basename "$source")"
+  fi
+
+  dest_root="$project/.agents/skills"
+  dest="$dest_root/$name"
+
+  mkdir -p "$dest_root"
+
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    if [ -L "$dest" ]; then
+      local target target_abs
+      target="$(readlink "$dest")"
+      if [[ "$target" != /* ]]; then
+        target="$dest_root/$target"
+      fi
+      target_abs="$(abs_path "$target")"
+      if [ "$target_abs" = "$source" ]; then
+        printf 'already linked %s -> %s\n' "$dest" "$source"
+        return 0
+      fi
+    fi
+    printf 'exists: %s\n' "$dest" >&2
+    printf '  not overwriting existing skill entry\n' >&2
+    return 1
+  fi
+
+  ln -s "$source" "$dest"
+  printf 'linked %s -> %s\n' "$dest" "$source"
+}
+
+parse_project_and_items() {
+  PROJECT="$(pwd)"
+  ITEMS=()
+
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --project)
+        if [ "$#" -lt 2 ]; then
+          printf 'error: --project requires a path\n' >&2
+          exit 2
+        fi
+        PROJECT="$2"
+        shift 2
+        ;;
+      --project=*)
+        PROJECT="${1#--project=}"
+        shift
+        ;;
+      -*)
+        printf 'error: unknown option: %s\n' "$1" >&2
+        exit 2
+        ;;
+      *)
+        ITEMS+=("$1")
+        shift
+        ;;
+    esac
+  done
+
+  PROJECT="$(abs_path "$PROJECT")"
+  if [ "${#ITEMS[@]}" -eq 0 ]; then
+    printf 'error: no items specified\n' >&2
+    exit 2
+  fi
+}
+
+install_skills() {
+  parse_project_and_items "$@"
+  local item source
+  for item in "${ITEMS[@]}"; do
+    source="$(resolve_skill "$item")"
+    install_skill_dir "$source" "$PROJECT"
+  done
+}
+
+install_skillsets() {
+  parse_project_and_items "$@"
+  local item skillset rel source
+  for item in "${ITEMS[@]}"; do
+    skillset="$(resolve_skillset "$item")"
+    printf 'installing skillset %s\n' "${skillset#"$REPO_ROOT"/}"
+    while IFS= read -r rel; do
+      source="$(resolve_skill "$rel")"
+      install_skill_dir "$source" "$PROJECT"
+    done < <(skill_paths_from_skillset "$skillset")
+  done
+}
+
+main() {
+  if [ "$#" -eq 0 ]; then
+    usage
+    return 0
+  fi
+
+  local command="$1"
+  shift
+
+  case "$command" in
+    help|--help|-h)
+      usage
+      ;;
+    list-skills)
+      list_skills
+      ;;
+    list-skillsets)
+      list_skillsets
+      ;;
+    install-skills)
+      install_skills "$@"
+      ;;
+    install-skillsets)
+      install_skillsets "$@"
+      ;;
+    *)
+      printf 'error: unknown command: %s\n' "$command" >&2
+      usage >&2
+      return 2
+      ;;
+  esac
+}
+
+main "$@"

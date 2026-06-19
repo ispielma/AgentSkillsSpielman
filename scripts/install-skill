@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import shutil
+import sys
+
+
+def usage() -> int:
+    print("usage: scripts/install-skill <skill-dir> <dest-skills-dir>", file=sys.stderr)
+    return 2
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 3:
+        return usage()
+
+    source = Path(argv[1]).expanduser().resolve()
+    dest_root = Path(argv[2]).expanduser().resolve()
+
+    if not (source / "SKILL.md").is_file():
+        print(f"error: {source} does not contain SKILL.md", file=sys.stderr)
+        return 1
+
+    dest = dest_root / source.name
+    if dest.exists():
+        print(f"error: destination already exists: {dest}", file=sys.stderr)
+        return 1
+
+    dest_root.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source, dest)
+    print(f"installed {source} -> {dest}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
+
