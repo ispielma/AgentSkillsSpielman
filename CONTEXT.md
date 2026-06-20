@@ -5,7 +5,7 @@ AgentSkillsSpielman exists to support metacoding work: developing skills that im
 The operating model is:
 
 1. Author and maintain skills in this repository.
-2. Group large domains under `skills/`, but keep small meta skills directly under `skills/` to avoid unnecessary depth.
+2. Keep `skills/` as category directories only; put support/meta skills under `skills/support/` and domain skills under directories such as `skills/engineering/` or `skills/productivity/`.
 3. Define repeatable project bundles under `skillsets/`.
 4. Copy selected skills into each working project's `.agents/skills` directory.
 5. Keep global skill directories small and stable.

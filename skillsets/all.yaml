@@ -1,18 +1,17 @@
 name: all
-description: Every skill currently imported from ~/.agents/skills.
+description: Every canonical skill in the AgentSkillsSpielman repository.
 skills:
-  - skills/install-skill-spielman
-  - skills/find-skills
-  - skills/skill-creator-awesome
+  - skills/support/install-skill-spielman
+  - skills/support/grab-skill
+  - skills/support/find-skills
+  - skills/support/skill-creator-awesome
   - skills/productivity/grill-me
   - skills/productivity/to-issues
   - skills/productivity/to-prd
+  - skills/engineering/architecture-deepening
   - skills/engineering/code-review-loop
+  - skills/engineering/code-quality-review
   - skills/engineering/frontend-design
-  - skills/engineering/hyde-code-review
-  - skills/engineering/hyde-simplify
-  - skills/engineering/improve-codebase-architecture
-  - skills/engineering/labscript-narrow-patch
+  - skills/engineering/narrow-patch
   - skills/engineering/tdd
   - skills/engineering/test-cleanup
-  - skills/engineering/thermo-nuclear-code-quality-review

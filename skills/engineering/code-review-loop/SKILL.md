@@ -9,7 +9,7 @@ description: Run an iterative codebase improvement loop that alternates independ
 
 Run a bounded review-to-implementation loop. Use subagents aggressively, but keep the main agent responsible for coordination, quality control, stopping decisions, and final reporting.
 
-If the user does not specify which code review skill to use, ask before starting. Good options include `improve-codebase-architecture`, `thermo-nuclear-code-quality-review`, project-specific review skills, or another relevant review skill available in the session.
+If the user does not specify which code review skill to use, ask before starting. Good options include `code-quality-review`, `architecture-deepening`, project-specific rule overlays, or another relevant review skill available in the session.
 
 During code review, bias strongly toward compacting the codebase. Agents tend to produce high-volume, low-quality code, and most useful review rules indirectly push toward less code, clearer ownership, and fewer special cases. Avoid findings that inflate the codebase unless there is a compelling reason, such as wrong behavior, or a clear organizational improvement, such as splitting long lines or separating functionality into several files.
 

@@ -8,7 +8,7 @@ Develop skills here. Install selected skills into projects. Do not treat this re
 
 ## Repository Model
 
-- `skills/` contains real skills. Use category directories for broad domains such as `engineering/` and `productivity/`, but keep small meta skills directly under `skills/`.
+- `skills/` contains category directories only. Use `skills/support/` for meta, installer, import, and discovery skills; use domain directories such as `engineering/` and `productivity/` for ordinary skills.
 - `skillsets/` contains manifests for repeatable imports into working projects.
 - `scripts/` contains repo-level tooling. The primary project installer is the `install-skill-spielman` skill's bundled shell scripts.
 - `templates/` contains scaffolds for new skills.
@@ -19,8 +19,8 @@ Develop skills here. Install selected skills into projects. Do not treat this re
 Use this shape for real skills:
 
 ```text
-skills/<skill-name>/
 skills/<domain>/<skill-name>/
+skills/support/<skill-name>/
 ├── SKILL.md
 ├── agents/openai.yaml
 ├── scripts/
@@ -44,7 +44,7 @@ Do not put large domain references, long examples, or project history into `SKIL
 Prefer project-local symlink installation through the installer skill:
 
 ```bash
-skills/install-skill-spielman/scripts/install-skillsets --project /path/to/project <name>
+skills/support/install-skill-spielman/scripts/install-skillsets --project /path/to/project <name>
 ```
 
 This creates symlinks in:
@@ -56,8 +56,8 @@ This creates symlinks in:
 Use direct skill install for one-off imports:
 
 ```bash
-skills/install-skill-spielman/scripts/install-skills --project /path/to/project <skill-name>
-skills/install-skill-spielman/scripts/install-skills --project /path/to/project skills/<domain>/<skill-name>
+skills/support/install-skill-spielman/scripts/install-skills --project /path/to/project <skill-name>
+skills/support/install-skill-spielman/scripts/install-skills --project /path/to/project skills/<domain>/<skill-name>
 ```
 
 ## Validation

@@ -15,16 +15,20 @@ AgentSkillsSpielman/
 │   ├── engineering/
 │   ├── productivity/
 │   ├── experimental/
-│   ├── find-skills/
-│   ├── install-skill-spielman/
-│   └── skill-creator-awesome/
+│   └── support/
+│       ├── find-skills/
+│       ├── grab-skill/
+│       ├── install-skill-spielman/
+│       └── skill-creator-awesome/
 ├── skillsets/
 │   ├── all.yaml
 │   ├── default.yaml
 │   └── labscript.yaml
 ├── scripts/
 │   ├── install-skill
+│   ├── install-skills
 │   ├── install-skillset
+│   ├── list-skillsets
 │   ├── list-skills
 │   └── validate-skills
 ├── templates/
@@ -37,8 +41,8 @@ AgentSkillsSpielman/
 Each real skill should be a self-contained directory:
 
 ```text
-skills/<skill-name>/
 skills/<domain>/<skill-name>/
+skills/support/<skill-name>/
 ├── SKILL.md
 ├── agents/
 │   └── openai.yaml
@@ -54,8 +58,9 @@ Only `SKILL.md` is required. Add `agents/openai.yaml` for UI metadata. Add `scri
 Use lowercase hyphenated names:
 
 ```text
-labscript-narrow-patch
-hyde-code-review
+narrow-patch
+code-quality-review
+architecture-deepening
 skill-review
 ```
 
@@ -66,19 +71,25 @@ The skill folder name should match the `name:` value in `SKILL.md`.
 Use project-local skill symlinks for most work. The canonical installer lives in:
 
 ```bash
-skills/install-skill-spielman/scripts/install-skills
+skills/support/install-skill-spielman/scripts/install-skills
+```
+
+The same installer is exposed from the repository root:
+
+```bash
+scripts/install-skills
 ```
 
 Install one or more skills:
 
 ```bash
-skills/install-skill-spielman/scripts/install-skills --project /path/to/project tdd test-cleanup
+skills/support/install-skill-spielman/scripts/install-skills --project /path/to/project tdd test-cleanup
 ```
 
 Install one or more named bundles:
 
 ```bash
-skills/install-skill-spielman/scripts/install-skillsets --project /path/to/project labscript
+skills/support/install-skill-spielman/scripts/install-skillsets --project /path/to/project labscript
 ```
 
 This keeps:
@@ -105,12 +116,12 @@ Example:
 name: labscript
 description: Skills commonly used while working on the labscript suite.
 skills:
-  - skills/install-skill-spielman
-  - skills/find-skills
-  - skills/skill-creator-awesome
-  - skills/engineering/labscript-narrow-patch
-  - skills/engineering/hyde-code-review
-  - skills/engineering/hyde-simplify
+  - skills/support/install-skill-spielman
+  - skills/support/find-skills
+  - skills/support/skill-creator-awesome
+  - skills/engineering/narrow-patch
+  - skills/engineering/code-quality-review
+  - skills/engineering/architecture-deepening
 ```
 
 The installer links each listed skill into the target project's `.agents/skills` directory. Codex natively follows symlinked skill folders.

@@ -27,7 +27,7 @@ This keeps AgentSkillsSpielman as the source of truth. When a skill is improved 
 
 ## Commands
 
-Use the bundled shell scripts in `scripts/` for all listing and installation work.
+Use the bundled shell scripts in `scripts/` for all listing and installation work. From the AgentSkillsSpielman repository root, the same commands are available under the root `scripts/` directory.
 
 List available skills:
 
@@ -41,10 +41,16 @@ List available skillsets:
 scripts/list-skillsets
 ```
 
-Install one or more skills into the current project:
+Install one or more skills into the current project with a single command:
 
 ```bash
 scripts/install-skills tdd test-cleanup
+```
+
+The singular compatibility wrapper accepts the same multi-skill arguments:
+
+```bash
+scripts/install-skill tdd test-cleanup
 ```
 
 Install one or more skills into a specific project:
@@ -95,7 +101,7 @@ If a name is ambiguous, stop and ask the user which path they want.
 3. Create one symlink per skill:
 
 ```text
-<project>/.agents/skills/<skill-name> -> <AgentSkillsSpielman>/skills/.../<skill-name>
+<project>/.agents/skills/<skill-name> -> <AgentSkillsSpielman>/skills/<category>/<skill-name>
 ```
 
 4. If the target entry already exists, do not overwrite it. Report the conflict and ask the user whether they want to replace it.
@@ -111,7 +117,6 @@ The scripts support the simple repository-local format:
 name: labscript
 description: Skills commonly used while working on the labscript suite.
 skills:
-  - skills/engineering/labscript-narrow-patch
-  - skills/engineering/hyde-code-review
+  - skills/engineering/narrow-patch
+  - skills/engineering/code-quality-review
 ```
-

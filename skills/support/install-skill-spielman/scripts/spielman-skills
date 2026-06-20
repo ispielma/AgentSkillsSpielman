@@ -33,7 +33,7 @@ resolve_self() {
 }
 
 SCRIPT_DIR="$(resolve_self "${BASH_SOURCE[0]}")"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." >/dev/null 2>&1 && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../../.." >/dev/null 2>&1 && pwd)"
 SKILLS_DIR="$REPO_ROOT/skills"
 SKILLSETS_DIR="$REPO_ROOT/skillsets"
 

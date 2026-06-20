@@ -8,4 +8,5 @@ __pycache__/
 venv/
 dist/
 build/
-
+.grab-skill-tmp.*/
+.grab-skill-backup.*/
