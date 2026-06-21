@@ -10,3 +10,11 @@ dist/
 build/
 .grab-skill-tmp.*/
 .grab-skill-backup.*/
+
+# Personal life-coach context
+plan.md
+memory.md
+research.md
+plan_local.md
+memory_local.md
+research_local.md

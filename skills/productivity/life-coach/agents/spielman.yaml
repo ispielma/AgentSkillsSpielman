@@ -1,0 +1,16 @@
+schema: 1
+exclude:
+  - .DS_Store
+  - __pycache__/**
+  - "*.pyc"
+  - plan.md
+  - memory.md
+  - research.md
+  - "*_local.md"
+  - local/**
+preserve:
+  - plan.md
+  - memory.md
+  - research.md
+  - "*_local.md"
+  - local/**
