@@ -19,18 +19,6 @@ FILES = {
 
 KINDS = ("plan", "memory", "research")
 
-INTAKE_QUESTIONS = [
-    ("Goals", "What are you trying to build, become, or protect over the next 6-24 months?"),
-    ("Principles", "What rules, values, or standards should advice preserve even under pressure?"),
-    ("Energy", "When do you have the most and least energy, and what reliably drains or restores it?"),
-    ("Work and business", "What work, career, research, or business bets matter most right now?"),
-    ("Money", "What financial constraints, goals, or risk limits should shape decisions?"),
-    ("Family and relationships", "Who is materially affected by your choices, and what do they need from you?"),
-    ("Health and routines", "What sleep, exercise, focus, or recovery patterns should plans respect?"),
-    ("Current commitments", "What recurring obligations, deadlines, or projects are already on the calendar?"),
-    ("Open decisions", "What unresolved questions should the advisor keep tracking?"),
-]
-
 SOURCE_MARKERS = ("http://", "https://", "file:", "Source:", "Sources:", "Citation:", "Citations:")
 
 
@@ -166,12 +154,6 @@ def menu(root: Path) -> str:
     return "\n".join(lines)
 
 
-def intake() -> str:
-    lines = ["Plan context is missing. Ask these questions, then save answers with `remember.py add plan ...`:"]
-    lines.extend(f"- {title}: {question}" for title, question in INTAKE_QUESTIONS)
-    return "\n".join(lines)
-
-
 def start(root: Path) -> str:
     missing_plan = (
         not file_path(root, "plan", "global").exists()
@@ -180,8 +162,8 @@ def start(root: Path) -> str:
     ensure_file(root, "plan", "global")
     ensure_file(root, "plan", "local")
     if missing_plan:
-        return intake()
-    return ""
+        return "plan=missing"
+    return "plan=exists"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -216,7 +198,7 @@ def build_parser() -> argparse.ArgumentParser:
     sec.add_argument("--local", dest="local_scope", action="store_true", help=argparse.SUPPRESS)
     sec.add_argument("--global", dest="global_scope", action="store_true", help="read global file")
 
-    subparsers.add_parser("start", help="print startup guidance")
+    subparsers.add_parser("start", help="ensure plan files and print plan=missing or plan=exists")
     subparsers.add_parser("menu", help="print the no-context menu")
     return parser
 
@@ -238,9 +220,7 @@ def main() -> None:
             for title in sections(file_path(root, args.kind, scope)):
                 print(title)
     elif args.command == "start":
-        text = start(root)
-        if text:
-            print(text)
+        print(start(root))
     elif args.command == "menu":
         print(menu(root))
 

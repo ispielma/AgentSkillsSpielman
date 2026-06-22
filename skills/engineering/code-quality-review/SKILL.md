@@ -1,6 +1,8 @@
 ---
 name: code-quality-review
 description: Run a strict maintainability and architecture review for code changes or a codebase. Use when the user wants review findings for structural regressions, overbuilt design, shallow modules, spaghetti branching, file bloat, weak ownership, public contract drift, or a thermonuclear-level quality audit.
+metadata:
+  uuid: "d5fdc9f9-70b2-4bf4-bae9-1171151fffec"
 ---
 
 # Code Quality Review

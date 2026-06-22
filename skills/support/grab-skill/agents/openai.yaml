@@ -1,4 +1,0 @@
-interface:
-  display_name: "Grab Skill"
-  short_description: "Import skills into AgentSkillsSpielman"
-  default_prompt: "Use $grab-skill to inspect and import a skill into AgentSkillsSpielman."

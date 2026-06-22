@@ -1,6 +1,8 @@
 ---
 name: narrow-patch
 description: Implement, trim, or plan a code change through the smallest clear existing behavior path. Use when the user wants a compact feature patch, an overbuilt change simplified, a scope budget before editing, or project-specific rules enforced without broad refactors or adjacent cleanup.
+metadata:
+  uuid: "fcfcef95-544f-4330-bb77-2dfac577a9c2"
 ---
 
 # Narrow Patch

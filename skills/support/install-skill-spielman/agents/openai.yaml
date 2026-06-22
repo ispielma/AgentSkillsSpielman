@@ -1,4 +1,0 @@
-interface:
-  display_name: "Install Skill Spielman"
-  short_description: "List and install AgentSkillsSpielman skills"
-  default_prompt: "List available AgentSkillsSpielman skills and skillsets, or install selected skills into the current project."

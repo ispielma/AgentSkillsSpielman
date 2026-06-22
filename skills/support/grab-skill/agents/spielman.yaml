@@ -1,0 +1,6 @@
+schema: 1
+source_repo:
+exclude:
+  - .DS_Store
+  - __pycache__/**
+  - "*.pyc"

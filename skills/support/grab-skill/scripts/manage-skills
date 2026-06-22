@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+resolve_self() {
+  local source="$1"
+  local dir target
+  while [ -L "$source" ]; do
+    dir="$(cd -P "$(dirname "$source")" >/dev/null 2>&1 && pwd)"
+    target="$(readlink "$source")"
+    if [[ "$target" == /* ]]; then
+      source="$target"
+    else
+      source="$dir/$target"
+    fi
+  done
+  cd -P "$(dirname "$source")" >/dev/null 2>&1 && pwd
+}
+
+find_repo_root() {
+  local dir="$1"
+  while [ "$dir" != "/" ]; do
+    if [ -d "$dir/skills" ] && [ -d "$dir/skillsets" ]; then
+      printf '%s\n' "$dir"
+      return 0
+    fi
+    dir="$(dirname "$dir")"
+  done
+  return 1
+}
+
+yaml_scalar() {
+  local file="$1"
+  local key="$2"
+  [ -f "$file" ] || return 1
+  awk -v key="$key" '
+    /^[^[:space:]#][^:]*:/ {
+      prefix = key ":"
+      if (index($0, prefix) == 1) {
+        sub("^[^:]+:[[:space:]]*", "", $0)
+        sub(/[[:space:]]+#.*/, "", $0)
+        gsub(/^["'\''"]|["'\''"]$/, "", $0)
+        print
+        exit
+      }
+    }
+  ' "$file"
+}
+
+SCRIPT_DIR="$(resolve_self "${BASH_SOURCE[0]}")"
+SKILL_DIR="$(dirname "$SCRIPT_DIR")"
+REPO_ROOT="${AGENT_SKILLS_SPIELMAN_REPO:-}"
+
+if [ -z "$REPO_ROOT" ]; then
+  REPO_ROOT="$(find_repo_root "$SCRIPT_DIR" 2>/dev/null || true)"
+fi
+if [ -z "$REPO_ROOT" ]; then
+  REPO_ROOT="$(yaml_scalar "$SKILL_DIR/agents/spielman.yaml" source_repo || true)"
+fi
+if [ -z "$REPO_ROOT" ]; then
+  printf 'error: could not locate AgentSkillsSpielman repository root\n' >&2
+  printf 'set AGENT_SKILLS_SPIELMAN_REPO or source_repo in agents/spielman.yaml\n' >&2
+  exit 1
+fi
+
+REPO_ROOT="$(cd "$REPO_ROOT" >/dev/null 2>&1 && pwd)"
+exec "$REPO_ROOT/skills/support/install-skill-spielman/scripts/manage-skills" --repo "$REPO_ROOT" "$@"

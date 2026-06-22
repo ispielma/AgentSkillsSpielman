@@ -1,6 +1,8 @@
 ---
 name: to-issues
 description: Break a plan, spec, or PRD into independently-grabbable markdown work items under the repo's issues/ directory using tracer-bullet vertical slices. Use when user wants to convert a plan into issues, create implementation tickets, or break down work into issues.
+metadata:
+  uuid: "f3ed88b9-aa26-4d5b-a013-9e10cc335ff0"
 ---
 
 # To Issues
@@ -28,6 +30,15 @@ Slices may be 'HITL' or 'AFK'. HITL slices require human interaction, such as an
 - A completed slice is demoable or verifiable on its own
 - Prefer many thin slices over few thick ones
 </vertical-slice-rules>
+
+When the plan involves code developed with TDD, include a final or near-final
+`test-cleanup` slice. That slice must use the test-cleanup skill to remove or
+rewrite leftover TDD scaffolding tests that over-constrain implementation
+details. The expected outcome is to remove almost all tests that only served the
+development loop, while preserving durable tests that enforce desired behavior,
+public interfaces, or intentional seams. Do not treat the test-cleanup slice as
+a broad coverage deletion pass; it should leave behind the smallest useful
+behavioral safety net for future changes.
 
 ### 4. Quiz the user
 

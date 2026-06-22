@@ -8,8 +8,9 @@ Develop skills here. Install selected skills into projects. Do not treat this re
 
 ## Repository Model
 
-- `skills/` contains category directories only. Use `skills/support/` for meta, installer, import, and discovery skills; use domain directories such as `engineering/` and `productivity/` for ordinary skills.
+- `skills/` contains category directories only. Use `skills/support/` for meta, installer, import, and discovery skills; use domain directories such as `engineering/`, `productivity/`, and `writing/` for ordinary skills.
 - `skillsets/` contains manifests for repeatable imports into working projects.
+- `protocols/` contains shared reference protocols reused by skill families. Use `protocols/writing/` for writing and manuscript protocols.
 - `scripts/` contains repo-level tooling. The primary project installer is the `install-skill-spielman` skill's bundled shell scripts.
 - `templates/` contains scaffolds for new skills.
 - `tests/` is for validation fixtures and regression checks for skill tooling.
@@ -22,32 +23,42 @@ Use this shape for real skills:
 skills/<domain>/<skill-name>/
 skills/support/<skill-name>/
 ├── SKILL.md
-├── agents/openai.yaml
+├── agents/spielman.yaml
 ├── scripts/
 ├── references/
 └── assets/
 ```
 
-Only create optional directories when needed.
+Create `agents/spielman.yaml` for every skill. Only create `scripts/`, `references/`, and `assets/` when needed.
 
 `SKILL.md` must:
 
 - Start with YAML frontmatter.
-- Include exactly the core trigger metadata: `name` and `description`.
+- Include exactly the repo-required frontmatter fields: `name`, `description`, and `metadata.uuid`.
 - Keep instructions concise.
 - Link directly to any reference files that should be loaded conditionally.
 
-Do not put large domain references, long examples, or project history into `SKILL.md`. Put those in `references/`.
+Do not put large domain references, long examples, project history, or Spielman installer policy into `SKILL.md`. Put domain references in `references/` and installer policy in `agents/spielman.yaml`.
+
+For cross-skill shared information, prefer a protocol file under `protocols/<domain>/` and declare it from each dependent skill's `agents/spielman.yaml`:
+
+```yaml
+requires:
+  protocols:
+    - writing/results_contract.md
+```
+
+Reference installed protocols from `SKILL.md` as `.agents/protocols/<domain>/<file>`.
 
 ## Import Workflow
 
-Prefer project-local symlink installation through the installer skill:
+Prefer project-local copied-skill installation through the manager:
 
 ```bash
-skills/support/install-skill-spielman/scripts/install-skillsets --project /path/to/project <name>
+scripts/manage-skills install-set --project /path/to/project <name>
 ```
 
-This creates symlinks in:
+This copies skills into:
 
 ```text
 /path/to/project/.agents/skills/
@@ -56,8 +67,8 @@ This creates symlinks in:
 Use direct skill install for one-off imports:
 
 ```bash
-skills/support/install-skill-spielman/scripts/install-skills --project /path/to/project <skill-name>
-skills/support/install-skill-spielman/scripts/install-skills --project /path/to/project skills/<domain>/<skill-name>
+scripts/manage-skills install --project /path/to/project <skill-name>
+scripts/manage-skills install --project /path/to/project skills/<domain>/<skill-name>
 ```
 
 ## Validation
@@ -65,7 +76,7 @@ skills/support/install-skill-spielman/scripts/install-skills --project /path/to/
 Before considering a skill ready:
 
 ```bash
-scripts/validate-skills
+scripts/manage-skills validate
 ```
 
 Then forward-test the skill by installing it into a real project and using it on a realistic task.

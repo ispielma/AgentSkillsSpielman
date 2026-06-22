@@ -1,6 +1,8 @@
 ---
 name: architecture-deepening
 description: Find and design deepening opportunities in a codebase by improving module depth, interface leverage, seam placement, adapter strategy, locality, and testability. Use when the user wants architecture refactoring candidates, consolidation of tightly-coupled modules, better public interfaces, or a more AI-navigable codebase.
+metadata:
+  uuid: "c1996037-6250-4943-a9d6-ecf3ca899d46"
 ---
 
 # Architecture Deepening

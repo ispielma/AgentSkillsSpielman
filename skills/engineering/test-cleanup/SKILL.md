@@ -1,6 +1,8 @@
 ---
 name: test-cleanup
 description: Clean up test suites after TDD or agent-driven development by removing or rewriting tests that pin implementation details. Use when tests should be converted into durable user-facing behavior tests, public API/CLI contract tests, or library interface tests that survive refactors, UI rewrites, ports, and algorithm changes.
+metadata:
+  uuid: "1bec3ecd-efc7-4beb-9003-a4a7d7bad5b4"
 ---
 
 # Test Cleanup

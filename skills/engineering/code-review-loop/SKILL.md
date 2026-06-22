@@ -1,6 +1,8 @@
 ---
 name: code-review-loop
 description: Run an iterative codebase improvement loop that alternates independent code review, temporary issue planning, slice-by-slice subagent implementation, commits, and repeated review passes until findings are marginal. Use when the user asks Codex to repeatedly review and improve a repository, run an architecture/code-quality cleanup loop, convert review findings into implementation slices, or drive review-to-commit remediation with subagents.
+metadata:
+  uuid: "97c6c782-eba4-4a2e-a93b-9f8fd39c8296"
 ---
 
 # Code Review Loop

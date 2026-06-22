@@ -1,0 +1,8 @@
+schema: 1
+# requires:
+#   protocols:
+#     - writing/example.md
+exclude:
+  - .DS_Store
+  - __pycache__/**
+  - "*.pyc"

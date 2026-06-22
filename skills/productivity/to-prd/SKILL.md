@@ -1,6 +1,8 @@
 ---
 name: to-prd
 description: Turn the current conversation context into a PRD and write it as a markdown file under the repo's issues/ directory. Use when user wants to create a PRD from the current context.
+metadata:
+  uuid: "b330fcc8-ebe8-48dc-9430-e2ffeecebd3a"
 ---
 
 This skill takes the current conversation context and codebase understanding and produces a PRD markdown artifact. Do NOT interview the user unless they explicitly ask for iteration — just synthesize what you already know.
