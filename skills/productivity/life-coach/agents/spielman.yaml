@@ -8,9 +8,3 @@ exclude:
   - research.md
   - "*_local.md"
   - local/**
-preserve:
-  - plan.md
-  - memory.md
-  - research.md
-  - "*_local.md"
-  - local/**

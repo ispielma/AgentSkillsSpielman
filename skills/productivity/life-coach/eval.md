@@ -13,4 +13,5 @@ Run these checks in a separate clean-context agent when available. If any check 
 - If you drafted a memory update, is it one concise durable takeaway after the topic is resolved, rather than a running chat log?
 - If you drafted a research update, is it based on actual cited sources rather than the advisor's own conclusions?
 - If you drafted updates, did you choose the right type: `plan`, `memory`, or `research`?
-- If you drafted updates, did you use local scope by default and `--global` only for durable cross-workspace context?
+- If you drafted updates, did you use local scope by default and `--global` only for durable cross-workspace `plan` context?
+- Did you keep `memory` and `research` local to the project?
