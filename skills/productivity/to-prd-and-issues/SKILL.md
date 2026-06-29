@@ -60,7 +60,28 @@ When both are present, announce that you are using `to-prd` first and
    at the requested paths. If an existing `ISSUES.md` or `ISSUES_PRD.md` has
    unrelated user content, do not overwrite it without explicit user approval.
 
-5. Provide a fresh-agent kickoff prompt in the final response. The prompt should
+5. Commit the generated planning artifacts to git immediately after successful
+   verification, unless the user explicitly asked not to commit. This matters
+   because follow-on agents treat `ISSUES_PRD.md` and `ISSUES.md` as active
+   coordination inputs; leaving them only in the working tree makes it too easy
+   for later work to run from stale instructions.
+
+   Commit discipline:
+
+   - Inspect `git status --short` before staging.
+   - Stage only `ISSUES_PRD.md`, `ISSUES.md`, and any skill/documentation files
+     intentionally changed as part of this planning run.
+   - Do not stage unrelated worktree changes.
+   - Use a clear commit message such as:
+
+     ```text
+     Record auth reliability issue plan
+     ```
+
+   If committing is impossible, do not claim the planning run is complete.
+   Explain the blocker and list the files that still need to be committed.
+
+6. Provide a fresh-agent kickoff prompt in the final response. The prompt should
    be ready to paste into a new Codex thread and should explicitly instruct the
    fresh agent to:
 
@@ -109,5 +130,7 @@ Keep the final response short. Include:
 
 - The paths written.
 - Any dependency or overwrite issues encountered.
+- The commit hash for the generated planning artifacts, or the blocker that
+  prevented committing them.
 - The fresh-agent kickoff prompt.
 - Any tests or validation commands run.
