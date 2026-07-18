@@ -3,14 +3,12 @@ description: Baseline project-local skills copied from the user's global ~/.agen
 skills:
   - skills/support/install-skill-spielman
   - skills/support/find-skills
-  - skills/support/skill-creator-awesome
   - skills/productivity/grill-me
-  - skills/productivity/to-issues
   - skills/productivity/to-prd
-  - skills/engineering/code-review-loop
+  - skills/productivity/to-issues
+  - skills/productivity/to-prd-and-issues
   - skills/engineering/architecture-deepening
   - skills/engineering/code-quality-review
-  - skills/engineering/frontend-design
-  - skills/engineering/narrow-patch
   - skills/engineering/tdd
   - skills/engineering/test-cleanup
+  - skills/engineering/concise-code-names

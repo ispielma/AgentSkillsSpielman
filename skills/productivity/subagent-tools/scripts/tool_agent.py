@@ -8,6 +8,7 @@ from either a conda environment or the Codex bundled Python runtime.
 from __future__ import annotations
 
 import argparse
+import copy
 import fnmatch
 import json
 import os
@@ -18,11 +19,22 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from lm import (
+    add_usage as add_usage_totals,
+    chat_with_reason_fallback as request_chat_completion_with_reasoning_fallback,
+    disable_reason,
+    done_err as incomplete_completion_error,
+    model_ids as list_model_ids,
+    norm_reason as normalize_reasoning_effort_for_model,
+    pick_model,
+    req_json as request_json,
+    resolve_max_toks as resolve_max_tokens,
+    stream_chat as stream_chat_completion,
+)
 
 
 DEFAULT_BASE_URL = "http://localhost:1234/v1"
@@ -434,6 +446,13 @@ def write_json(path: Path, data: dict[str, Any]) -> None:
     tmp.replace(path)
 
 
+def unlink_if_exists(path: Path) -> None:
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return
+
+
 def mark_activity(
     path: Path,
     agent: dict[str, Any],
@@ -825,10 +844,10 @@ def tool_run_base_python(root: Path, arguments: dict[str, Any]) -> dict[str, Any
         return {"status": "error", "error": "args must be a string array"}
     cwd = sandbox_path(root, arguments.get("cwd"), expect_dir=True)
     timeout = min(max(int(arguments.get("timeout_seconds", DEFAULT_COMMAND_TIMEOUT_SECONDS)), 1), 180)
-    conda = Path("/Users/ispielma/miniconda3/bin/conda")
-    if not conda.exists():
-        conda = Path("conda")
-    argv = [str(conda), "run", "-n", "base", "python", str(script), *args]
+    conda = os.environ.get("CONDA_EXE") or shutil.which("conda")
+    if not conda:
+        return {"status": "error", "error": "conda executable not found"}
+    argv = [conda, "run", "-n", "base", "python", str(script), *args]
     return run_bounded_command(
         root,
         argv,
@@ -894,274 +913,54 @@ def print_result(data: Any, as_json: bool) -> None:
         print(json.dumps(data, indent=2, sort_keys=True))
 
 
-def request_json(method: str, url: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-    body = None
-    headers = {"Content-Type": "application/json"}
-    if payload is not None:
-        body = json.dumps(payload).encode("utf-8")
-    request = urllib.request.Request(url, data=body, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(request, timeout=request_timeout_seconds()) as response:
-            return json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(
-            f"Request failed for {url}: HTTP {exc.code} {exc.reason}: {detail}"
-        ) from exc
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(
-            f"Request failed for {url}: HTTP {exc.code} {exc.reason}: {detail}"
-        ) from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"Request failed for {url}: {exc}") from exc
+
+FINAL_ANSWER_PROMPT = (
+    "You have already investigated this task. Reply now with only the final answer. "
+    "Do not call tools. Do not include reasoning. If the answer is unknown, say UNKNOWN."
+)
 
 
-def stream_chat_completion(url: str, payload: dict[str, Any], log_reasoning: bool) -> dict[str, Any]:
-    payload = dict(payload)
-    payload["stream"] = True
-    request = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    content_parts: list[str] = []
-    reasoning_parts: list[str] = []
-    finish_reason = None
-    usage = None
-
-    try:
-        with urllib.request.urlopen(request, timeout=request_timeout_seconds()) as response:
-            for raw_line in response:
-                line = raw_line.decode("utf-8", errors="replace").strip()
-                if not line or not line.startswith("data:"):
-                    continue
-                data = line.removeprefix("data:").strip()
-                if data == "[DONE]":
-                    break
-                chunk = json.loads(data)
-                usage = chunk.get("usage") or usage
-                choices = chunk.get("choices") or []
-                if not choices:
-                    continue
-                choice = choices[0]
-                finish_reason = choice.get("finish_reason") or finish_reason
-                delta = choice.get("delta") or {}
-                if delta.get("content"):
-                    token = delta["content"]
-                    content_parts.append(token)
-                    print(token, end="", flush=True)
-                if delta.get("reasoning_content"):
-                    token = delta["reasoning_content"]
-                    reasoning_parts.append(token)
-                    if log_reasoning:
-                        print(token, end="", flush=True)
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"Request failed for {url}: {exc}") from exc
-
-    if content_parts or (log_reasoning and reasoning_parts):
-        print("", flush=True)
-    return {
-        "content": "".join(content_parts),
-        "reasoning_content": "".join(reasoning_parts),
-        "finish_reason": finish_reason,
-        "usage": usage,
-    }
+def answer_only_payload(payload: dict[str, Any], model: str) -> tuple[dict[str, Any], str]:
+    repair = copy.deepcopy(payload)
+    repair.pop("tools", None)
+    repair.pop("tool_choice", None)
+    repair["messages"] = [
+        *repair.get("messages", []),
+        {"role": "user", "content": FINAL_ANSWER_PROMPT},
+    ]
+    repair_effort = disable_reason(model, repair.get("reasoning_effort"))
+    repair["reasoning_effort"] = repair_effort
+    return repair, repair_effort
 
 
-def request_timeout_seconds() -> int:
-    raw = os.environ.get("LOCAL_SUBAGENT_REQUEST_TIMEOUT_SECONDS")
-    if raw is None:
-        return DEFAULT_REQUEST_TIMEOUT_SECONDS
-    try:
-        return max(int(raw), 60)
-    except ValueError:
-        return DEFAULT_REQUEST_TIMEOUT_SECONDS
-
-
-def max_tokens_fraction() -> float:
-    raw = os.environ.get("LOCAL_SUBAGENT_MAX_TOKENS_FRACTION")
-    if raw is None:
-        return DEFAULT_MAX_TOKENS_FRACTION
-    try:
-        return min(max(float(raw), 0.01), 0.9)
-    except ValueError:
-        return DEFAULT_MAX_TOKENS_FRACTION
-
-
-def max_tokens_reserve() -> int:
-    raw = os.environ.get("LOCAL_SUBAGENT_MAX_TOKENS_RESERVE")
-    if raw is None:
-        return DEFAULT_MAX_TOKENS_RESERVE
-    try:
-        return max(int(raw), 0)
-    except ValueError:
-        return DEFAULT_MAX_TOKENS_RESERVE
-
-
-def lmstudio_root_url(base_url: str) -> str:
-    stripped = base_url.rstrip("/")
-    if stripped.endswith("/v1"):
-        return stripped[:-3]
-    return stripped
-
-
-def approximate_payload_tokens(payload: dict[str, Any]) -> int:
-    compact_payload = {
-        "messages": payload.get("messages", []),
-        "tools": payload.get("tools"),
-        "tool_choice": payload.get("tool_choice"),
-    }
-    try:
-        text = json.dumps(compact_payload, ensure_ascii=False, sort_keys=True)
-    except (TypeError, ValueError):
-        text = str(compact_payload)
-    return max(len(text) // APPROX_CHARS_PER_TOKEN, 1)
-
-
-def lookup_model_context_length(base_url: str, model: str) -> int | None:
-    try:
-        response = request_json("GET", f"{lmstudio_root_url(base_url)}/api/v0/models")
-    except RuntimeError:
-        return None
-    for item in response.get("data", []):
-        if item.get("id") != model:
-            continue
-        for key in ("loaded_context_length", "max_context_length"):
-            value = item.get(key)
-            try:
-                parsed = int(value)
-            except (TypeError, ValueError):
-                continue
-            if parsed > 0:
-                return parsed
-        return None
-    return None
-
-
-def resolve_max_tokens(
-    value: int | None,
+def repair_final_response(
     *,
-    agent: dict[str, Any] | None = None,
-    base_url: str | None = None,
-    model: str | None = None,
-    payload: dict[str, Any] | None = None,
-) -> int | None:
-    if value is not None:
-        return max(value, 1)
-    raw = os.environ.get("LOCAL_SUBAGENT_MAX_TOKENS")
-    if raw is not None:
-        if raw.strip().lower() in {"", "none", "omit", "0"}:
-            return None
-        try:
-            return max(int(raw), 1)
-        except ValueError:
-            pass
-    context_length = None
-    if agent is not None:
-        cached = agent.get("context_length")
-        if isinstance(cached, int) and cached > 0:
-            context_length = cached
-    if context_length is None and base_url and model:
-        context_length = lookup_model_context_length(base_url, model)
-        if agent is not None:
-            agent["context_length"] = context_length
-    if context_length and payload is not None:
-        fraction_budget = max(int(context_length * max_tokens_fraction()), 1)
-        prompt_budget = max(context_length - approximate_payload_tokens(payload) - max_tokens_reserve(), 1)
-        return max(min(fraction_budget, prompt_budget), 1)
-    return DEFAULT_MAX_TOKENS
-
-
-def add_usage_totals(totals: dict[str, int], usage: dict[str, Any] | None) -> None:
-    if not usage:
-        return
-    for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
-        try:
-            totals[key] += int(usage.get(key) or 0)
-        except (TypeError, ValueError):
-            pass
-
-
-def list_model_ids(base_url: str) -> list[str]:
-    response = request_json("GET", f"{base_url.rstrip('/')}/models")
-    return [item["id"] for item in response.get("data", []) if "id" in item]
-
-
-def pick_model(base_url: str, requested: str | None) -> str:
-    if requested:
-        return requested
-    env_model = os.environ.get("LMSTUDIO_MODEL")
-    if env_model:
-        return env_model
-    models = list_model_ids(base_url)
-    if not models:
-        raise RuntimeError("No LM Studio models are listed by /v1/models.")
-    return models[0]
-
-
-def model_uses_on_off_reasoning(model: str) -> bool:
-    return "qwen" in model.lower()
-
-
-def normalize_reasoning_effort_for_model(model: str, value: str | None) -> str | None:
-    if not value or value == "omit":
-        return value
-    if model_uses_on_off_reasoning(model):
-        return QWEN_REASONING_EFFORT_MAP.get(value.lower(), value)
-    return value
-
-
-def reasoning_fallback(value: str | None) -> str | None:
-    if value == "on":
-        return "medium"
-    if value == "off":
-        return "none"
-    return None
-
-
-def is_reasoning_effort_error(exc: RuntimeError) -> bool:
-    text = str(exc).lower()
-    return "reasoning" in text and (
-        "invalid" in text
-        or "unsupported" in text
-        or "supported settings" in text
-        or "supported values" in text
-    )
-
-
-def incomplete_completion_error(
-    finish_reason: str | None,
-    content: str,
-    reasoning_content_present: bool,
-) -> str | None:
-    if finish_reason == "length":
-        return (
-            "LM Studio stopped at the completion token limit before the agent "
-            "finished. Increase --max-tokens or LOCAL_SUBAGENT_MAX_TOKENS, or "
-            "retry the task with --reasoning-effort none."
-        )
-    if not content.strip() and reasoning_content_present:
-        return (
-            "LM Studio returned reasoning_content but no final assistant content. "
-            "Retry the task with --reasoning-effort none or a smaller prompt."
-        )
-    return None
-
-
-def request_chat_completion_with_reasoning_fallback(
     base_url: str,
+    model: str,
+    agent: dict[str, Any],
+    path: Path,
     payload: dict[str, Any],
-) -> dict[str, Any]:
-    try:
-        return request_json("POST", f"{base_url}/chat/completions", payload)
-    except RuntimeError as exc:
-        fallback = reasoning_fallback(payload.get("reasoning_effort"))
-        if not fallback or not is_reasoning_effort_error(exc):
-            raise
-        payload["reasoning_effort"] = fallback
-        return request_json("POST", f"{base_url}/chat/completions", payload)
+    content: str,
+    has_reason: bool,
+) -> tuple[dict[str, Any] | None, str | None]:
+    if content.strip() or not has_reason:
+        return None, None
+    repair, repair_effort = answer_only_payload(payload, model)
+    repair_max_tokens = resolve_max_tokens(
+        agent.get("max_tokens"),
+        agent=agent,
+        base_url=base_url,
+        model=model,
+        payload=repair,
+    )
+    if repair_max_tokens is None:
+        repair.pop("max_tokens", None)
+    else:
+        repair["max_tokens"] = repair_max_tokens
+    mark_activity(path, agent, "repairing-empty-final", request_started=True)
+    response = request_chat_completion_with_reasoning_fallback(base_url, repair)
+    mark_activity(path, agent, "processing-empty-final-repair", request_completed=True)
+    return response, repair_effort
 
 
 def build_messages(agent: dict[str, Any]) -> list[dict[str, Any]]:
@@ -1193,7 +992,10 @@ def complete_agent(root: Path, agent_id: str) -> None:
     try:
         base_url = agent["base_url"].rstrip("/")
         model = pick_model(base_url, agent.get("model"))
-        requested_reasoning_effort = agent.get("reasoning_effort")
+        next_reason = agent.get("next_reasoning_effort")
+        requested_reasoning_effort = (
+            next_reason if next_reason is not None else agent.get("reasoning_effort")
+        )
         effective_reasoning_effort = normalize_reasoning_effort_for_model(
             model,
             requested_reasoning_effort,
@@ -1213,6 +1015,8 @@ def complete_agent(root: Path, agent_id: str) -> None:
         tool_rounds = 0
         tool_call_count = 0
         usage_totals = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+        repair_reasoning_effort = None
+        reply_payload = copy.deepcopy(payload)
         tool_schemas = TOOL_SCHEMAS_BY_MODE.get(tool_mode, [])
         if tool_schemas:
             payload["tools"] = tool_schemas
@@ -1238,6 +1042,7 @@ def complete_agent(root: Path, agent_id: str) -> None:
                     "waiting-for-lmstudio",
                     request_started=True,
                 )
+                reply_payload = copy.deepcopy(payload)
                 response = request_chat_completion_with_reasoning_fallback(base_url, payload)
                 add_usage_totals(usage_totals, response.get("usage"))
                 mark_activity(
@@ -1290,6 +1095,7 @@ def complete_agent(root: Path, agent_id: str) -> None:
                         "finalizing-after-tool-budget",
                         request_started=True,
                     )
+                    reply_payload = copy.deepcopy(final_payload)
                     final_response = request_chat_completion_with_reasoning_fallback(
                         base_url,
                         final_payload,
@@ -1377,10 +1183,11 @@ def complete_agent(root: Path, agent_id: str) -> None:
             else:
                 payload["max_tokens"] = effective_max_tokens
             mark_activity(path, agent, "streaming-from-lmstudio", request_started=True)
+            reply_payload = copy.deepcopy(payload)
             streamed = stream_chat_completion(
                 f"{base_url}/chat/completions",
                 payload,
-                log_reasoning=agent.get("log_reasoning", False),
+                log_reason=agent.get("log_reasoning", False),
             )
             mark_activity(path, agent, "processing-stream-result", request_completed=True)
             content = streamed["content"]
@@ -1401,6 +1208,7 @@ def complete_agent(root: Path, agent_id: str) -> None:
             else:
                 payload["max_tokens"] = effective_max_tokens
             mark_activity(path, agent, "waiting-for-lmstudio", request_started=True)
+            reply_payload = copy.deepcopy(payload)
             response = request_chat_completion_with_reasoning_fallback(base_url, payload)
             mark_activity(path, agent, "processing-lmstudio-response", request_completed=True)
             choice = response["choices"][0]
@@ -1411,6 +1219,28 @@ def complete_agent(root: Path, agent_id: str) -> None:
             reasoning_content_present = bool(message.get("reasoning_content"))
         agent["model"] = model
         agent["effective_reasoning_effort"] = effective_reasoning_effort
+        repair_response, repair_reasoning_effort = repair_final_response(
+            base_url=base_url,
+            model=model,
+            agent=agent,
+            path=path,
+            payload=reply_payload,
+            content=content,
+            has_reason=reasoning_content_present,
+        )
+        if repair_response is not None:
+            repair_choice = repair_response["choices"][0]
+            repair_message = repair_choice["message"]
+            if tool_schemas:
+                add_usage_totals(usage_totals, repair_response.get("usage"))
+                usage = dict(usage_totals)
+            else:
+                usage = repair_response.get("usage")
+            content = repair_message.get("content") or ""
+            finish_reason = repair_choice.get("finish_reason") or finish_reason
+            reasoning_content_present = bool(
+                reasoning_content_present or repair_message.get("reasoning_content")
+            )
         completion_error = incomplete_completion_error(
             finish_reason,
             content,
@@ -1427,6 +1257,7 @@ def complete_agent(root: Path, agent_id: str) -> None:
             "max_tool_rounds": max_tool_rounds,
             "requested_reasoning_effort": requested_reasoning_effort,
             "effective_reasoning_effort": effective_reasoning_effort,
+            "repair_reasoning_effort": repair_reasoning_effort,
             "requested_max_tokens": agent.get("max_tokens"),
             "effective_max_tokens": agent.get("effective_max_tokens"),
             "context_length": agent.get("context_length"),
@@ -1437,6 +1268,7 @@ def complete_agent(root: Path, agent_id: str) -> None:
             agent["messages"].append(
                 {"role": "assistant", "content": content, "created_at": now_iso()}
             )
+        agent.pop("next_reasoning_effort", None)
         agent["status"] = "failed" if completion_error else "completed"
         agent["completed_at"] = now_iso()
         agent["activity_phase"] = "failed" if completion_error else "completed"
@@ -1605,6 +1437,11 @@ def command_run_task(args: argparse.Namespace) -> int:
         "error": summary.get("error"),
         "output": output,
     }
+    if args.cleanup_state:
+        unlink_if_exists(path)
+        unlink_if_exists(log_path(root, agent_id))
+        compact["state_path"] = None
+        compact["log_path"] = None
     print_result(compact, args.json)
     return 0
 
@@ -1643,6 +1480,9 @@ def command_send_input(args: argparse.Namespace) -> int:
 
     message = read_text_argument(args.message, args.message_file, stdin_ok=True)
     agent["messages"].append({"role": "user", "content": message, "created_at": now_iso()})
+    agent.pop("next_reasoning_effort", None)
+    if args.reasoning_effort is not None:
+        agent["next_reasoning_effort"] = args.reasoning_effort
     agent["status"] = "pending"
     agent["completed_at"] = None
     agent["error"] = None
@@ -1904,6 +1744,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=int(os.environ.get("LOCAL_SUBAGENT_MAX_TOOL_ROUNDS", str(MAX_TOOL_ROUNDS))),
     )
     run_task.add_argument("--log-reasoning", action="store_true")
+    run_task.add_argument(
+        "--cleanup-state",
+        action="store_true",
+        help="Delete run-task state and log files after the compact result is emitted.",
+    )
     run_task.set_defaults(func=command_run_task)
 
     run = subparsers.add_parser("run-agent")
@@ -1923,6 +1768,14 @@ def build_parser() -> argparse.ArgumentParser:
     send.add_argument("agent_id")
     send.add_argument("--message")
     send.add_argument("--message-file")
+    send.add_argument(
+        "--reasoning-effort",
+        default=None,
+        help=(
+            "Override reasoning effort for just the next turn. "
+            "Use 'none' to disable answer-phase thinking."
+        ),
+    )
     send.add_argument("--queue", action="store_true")
     send.add_argument("--no-start", action="store_true")
     send.set_defaults(func=command_send_input)

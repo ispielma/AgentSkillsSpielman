@@ -22,9 +22,13 @@ whether the raw output is likely to include extra information beyond the
 immediate answer.
 
 `tool_probe.py` runs an agent-mediated tool pass and returns only the compact
-answer and evidence needed for the current task. Because an agent is involved,
-treat results as non-deterministic and inspect cited evidence before relying on
-the answer.
+answer and evidence needed for the current task. The bundled harness now uses a
+staged readout flow: first the agent gathers information with tools and replies
+with a simple completion marker, then the harness asks short follow-up
+questions one at a time for the direct answer, evidence, uncertainty, and next
+probe. Those answer-only follow-up turns automatically disable reasoning effort
+to keep the readout phase fast. Because an agent is involved, treat results as
+non-deterministic and inspect cited evidence before relying on the answer.
 
 ## Wrapper
 
@@ -47,10 +51,16 @@ Options:
 - `-lim`: max evidence items, 0-8
 - `--max-tokens`: completion token budget passed to the bundled runner; omit it
   to use the runner's smart default
+- `--progress`: `auto`, `never`, or `always`; `auto` emits stderr heartbeats
+  in TTY sessions so long-running healthy probes are observable without
+  corrupting stdout JSON
+- `--progress-interval`: seconds between stderr heartbeats while the current
+  turn is still running
 - `--workspace`: target workspace root, when different from the current shell
   directory
 
-The wrapper returns compact JSON:
+The wrapper asks the bundled runner to gather with tools, then reads out the
+result one field at a time and returns normalized compact JSON:
 
 - `a`: direct answer, short
 - `e`: evidence array of `[path,line,snippet]`
@@ -60,6 +70,16 @@ The wrapper returns compact JSON:
 
 The runner needed by `tool_probe.py` is bundled in this skill. Do not install,
 load, or call `local-subagents` for this skill.
+
+Normal `tool_probe.py` runs clean up their temporary `.subagent-tools/agents`
+state JSON and log files after the compact result is emitted. Use `--meta` only
+when local token/time metadata is needed and you are deliberately inspecting the
+run.
+
+`tool_probe.py` keeps stdout reserved for the final compact JSON. When progress
+reporting is enabled, it writes heartbeat lines to stderr with the agent id,
+status, activity phase, and LM Studio wait hints so PTY-based controllers can
+distinguish a slow healthy run from a hang.
 
 Ask for evidence, not prose. Use `--meta` only when local token/time metadata is
 needed.

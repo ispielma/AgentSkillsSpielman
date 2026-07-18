@@ -34,7 +34,9 @@ Create `agents/spielman.yaml` for every skill. Only create `scripts/`, `referenc
 `SKILL.md` must:
 
 - Start with YAML frontmatter.
-- Include exactly the repo-required frontmatter fields: `name`, `description`, and `metadata.uuid`.
+- Include the repo-required frontmatter fields: `name`, `description`, and `metadata.uuid`.
+- Use `metadata.modified-from` when the skill is an adapted version of an upstream skill. Set it to a revision-pinned URL for the upstream skill directory.
+- Preserve applicable skill-runtime fields such as `disable-model-invocation` when importing or adapting an upstream skill.
 - Keep instructions concise.
 - Link directly to any reference files that should be loaded conditionally.
 

@@ -10,6 +10,7 @@ dist/
 build/
 .grab-skill-tmp.*/
 .grab-skill-backup.*/
+.subagent-tools/
 
 # Personal life-coach context
 plan.md

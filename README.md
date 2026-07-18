@@ -51,7 +51,19 @@ skills/support/<skill-name>/
 
 Only `SKILL.md` is required by the public skill spec. In this repository, add `agents/spielman.yaml` for install/update metadata. Add `scripts/`, `references/`, and `assets/` only when they directly support the skill.
 
-Every `SKILL.md` frontmatter must include `name`, `description`, and `metadata.uuid`. The UUID is the stable skill identity used when refreshing or updating copied skills across repositories. Keep Spielman-specific copy rules in `agents/spielman.yaml`, not `SKILL.md` frontmatter.
+Every `SKILL.md` frontmatter must include `name`, `description`, and `metadata.uuid`. The UUID is the stable skill identity used when refreshing or updating copied skills across repositories.
+
+Skills adapted from an upstream source may also include `metadata.modified-from`, using a revision-pinned URL to the upstream skill directory:
+
+```yaml
+metadata:
+  uuid: "00000000-0000-4000-8000-000000000000"
+  modified-from: "https://github.com/example/skills/tree/commit/skills/example"
+```
+
+Keep Spielman-specific copy rules in `agents/spielman.yaml`, not `SKILL.md` frontmatter.
+
+Public skill-runtime fields may also appear at the top level of the frontmatter. For example, use `disable-model-invocation: true` for skills that should only run when explicitly invoked. Preserve these fields when adapting an upstream skill because they are part of its behavior.
 
 ## Shared Protocols
 
