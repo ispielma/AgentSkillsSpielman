@@ -16,6 +16,7 @@ Mark up one bounded manuscript region at a time.
 3. If the target is in material scientific tension with `AGENTS/RESULTS.md`, ask which source is correct, or leave a bounded `\agent{...}` clarification comment and stop before changing meaning.
 4. Use `\edit` for text changes and `\agent` for comments. Keep markup local, sparse, and reviewable.
 5. Do not expand into large unrequested rewrites. Do not update `AGENTS/RESULTS.md`.
+6. If present, use `AGENTS/VOICE.md` to define the expected writing voice.
 
 ## Drafting-marker workflow
 
