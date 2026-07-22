@@ -1,0 +1,14 @@
+name: writing
+description: Manuscript discussion, terminology, revision, review, bibliography, and build skills.
+skills:
+  - skills/writing/shared-language
+  - skills/writing/colleague
+  - skills/writing/coauthor
+  - skills/writing/pi-structure
+  - skills/writing/pi-revision
+  - skills/writing/editor
+  - skills/writing/reviewer
+  - skills/writing/reviewer-misconceptions
+  - skills/writing/bibliography
+  - skills/writing/paper-template-style
+  - skills/writing/latex-build

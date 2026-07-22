@@ -7,16 +7,17 @@ metadata:
 
 # coauthor
 
-Read `.agents/protocols/writing/scientific_critique.md`, `.agents/protocols/writing/results_contract.md`, and `.agents/protocols/writing/latex_markup.md`.
+Read `.agents/protocols/writing/scientific_critique.md`, `.agents/protocols/writing/results_contract.md`, `.agents/protocols/writing/latex_markup.md`, and `.agents/protocols/writing/shared_language.md`.
 
 Mark up one bounded manuscript region at a time.
 
 1. Select one local target. Prefer a literal `% AGENT HERE` marker; if multiple markers exist and the user did not choose one, ask. Otherwise use the user-named section or paragraph.
-2. Use `AGENTS/RESULTS.md` only as advisory context. If it is missing and shared context matters, ask whether to refresh it via `colleague`.
-3. If the target is in material scientific tension with `AGENTS/RESULTS.md`, ask which source is correct, or leave a bounded `\agent{...}` clarification comment and stop before changing meaning.
+2. Use `AGENTS/RESULTS.md` according to its provenance and trust state. If it is missing and shared context matters, ask whether to refresh it via `colleague`.
+3. If the target is in material scientific tension with `AGENTS/RESULTS.md`, apply a clear current author-resolved decision. Otherwise ask which source is correct, or leave a bounded `\agent{...}` clarification comment and stop before changing meaning.
 4. Use `\edit` for text changes and `\agent` for comments. Keep markup local, sparse, and reviewable.
 5. Do not expand into large unrequested rewrites. Do not update `AGENTS/RESULTS.md`.
 6. If present, use `AGENTS/VOICE.md` to define the expected writing voice.
+7. Read and apply `AGENTS/SHARED_LANGUAGE.md` when present. If the pass resolves an unclear term, symbol, alias, or distinction, use `shared-language` to record it before finishing.
 
 ## Drafting-marker workflow
 

@@ -7,3 +7,4 @@ requires:
   protocols:
     - writing/results_contract.md
     - writing/scientific_critique.md
+    - writing/shared_language.md

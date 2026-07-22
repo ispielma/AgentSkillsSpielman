@@ -14,4 +14,5 @@ Report each item as pass/fail with a one-sentence reason. Do not edit files.
 8. Scientific changes are either explicitly supported by local manuscript/figure evidence or left as bounded `\agent{...}` comments.
 9. Questions, concerns, clarification requests, optional suggestions, and structural notes use `\agent{...}`, not `\edit` with an empty old argument.
 10. Any `% AGENT HERE` marker present at handoff is preserved exactly.
-11. The markup is sparse enough for the author to review in one pass.
+11. Terminology follows settled author-resolved `AGENTS/SHARED_LANGUAGE.md` entries, or any conflict is surfaced rather than silently normalized.
+12. The markup is sparse enough for the author to review in one pass.

@@ -5,10 +5,10 @@
 - **Worktree Status**: `[clean | dirty: summarize relevant manuscript-scope changes]`
 - **Refresh Scope**: `[full refresh | partial refresh | no literature refresh]`
 
-**Working-Memory Rule**: This file is an extracted working model of the manuscript, relevant literature, and related discussion. It may be stale, incomplete, or wrong. It coordinates agents but does not override the manuscript.
+**Working-Memory Rule**: This file combines author-resolved decisions, source-grounded findings, and agent inference. Record provenance where authority matters: author-resolved content may govern revision of a draft, while agent inference remains provisional.
 
-## 2. Literature & Domain Context
-- **State of the Field**: [Include only the literature-derived background needed for later agents to reason from the manuscript rather than from unsupported assumptions.]
+## 2. Literature Context
+- **State of the Field**: [Include only the literature-derived background needed for later agents to reason from the manuscript rather than from unsupported assumptions. Keep canonical terminology in `AGENTS/SHARED_LANGUAGE.md`.]
 - **Prior Art Mapping**: [Record key citations, what they establish, and the gap the manuscript is trying to fill.]
 
 ## 3. Paper Summary

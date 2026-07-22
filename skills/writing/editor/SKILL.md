@@ -7,11 +7,11 @@ metadata:
 
 # editor
 
-Read `.agents/protocols/writing/results_contract.md`.
+Read `.agents/protocols/writing/results_contract.md` and `.agents/protocols/writing/shared_language.md`.
 
 Judge whether the draft clears the target journal's editorial bar.
 
 1. Determine the active manuscript scope before evaluating the draft.
 2. Use official journal guidance or a user-provided journal URL to establish scope, standards, and formatting expectations.
-3. Evaluate the manuscript first. If `AGENTS/RESULTS.md` exists and is current, you may use it as advisory context; if it is stale or in tension with the draft, note the discrepancy rather than silently reconciling it.
+3. Read `AGENTS/SHARED_LANGUAGE.md` as established domain knowledge when present. Do not read `AGENTS/RESULTS.md` or `AGENTS/VOICE.md`.
 4. Write `AGENTS/EDITOR.md` with the decision, main objections, and the most important pre-submission fixes.

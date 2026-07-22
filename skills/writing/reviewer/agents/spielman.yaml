@@ -6,3 +6,4 @@ exclude:
 requires:
   protocols:
     - writing/results_contract.md
+    - writing/shared_language.md
