@@ -5,6 +5,7 @@ exclude:
   - "*.pyc"
 requires:
   protocols:
+    - writing/manuscript_scope.md
     - writing/results_contract.md
     - writing/scientific_critique.md
     - writing/shared_language.md

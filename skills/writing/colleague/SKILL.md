@@ -7,21 +7,13 @@ metadata:
 
 # colleague
 
-Read `.agents/protocols/writing/scientific_critique.md`, `.agents/protocols/writing/results_contract.md`, and `.agents/protocols/writing/shared_language.md`.
+Critique manuscript science and maintain `AGENTS/RESULTS.md` without editing manuscript text.
 
-Critique manuscript science and maintain `AGENTS/RESULTS.md`.
+Always read `.agents/protocols/writing/scientific_critique.md`.
 
-`AGENTS/RESULTS.md` is for the current scientific understanding of the
-results: extracted claims, evidence, mechanisms, literature context, and open
-scientific tensions. Do not use it for manuscript artifact bookkeeping, git or
-build status, typo/prose cleanup lists, workflow chores, or local formatting
-state unless those facts create scientific uncertainty. Route prose issues to
-bounded manuscript markup through `coauthor`, and resolved terminology to
-`AGENTS/SHARED_LANGUAGE.md` through `shared-language`.
-
-1. Work local-first from the discovered manuscript scope and linked bibliography. Use web research when it materially improves the critique, prior-art framing, or shared working model, or when the user asks for it.
-2. Do not edit manuscript source files.
-3. Create or refresh `AGENTS/RESULTS.md` when shared working memory is needed. No other skill may update it.
-4. On refresh, update only science-relevant provenance, literature/domain context, extracted claims, open questions, and `Known Tensions / Unresolved Clarifications`.
-5. Treat `RESULTS.md` as working memory, not a changelog. Preserve whether content is author-resolved, source-grounded, or agent-inferred so later skills can apply the correct authority.
-6. Read and apply `AGENTS/SHARED_LANGUAGE.md` when present. When discussion resolves a technical term, ordinary-language ambiguity, symbol, alias, or distinction, use `shared-language` to record it before finishing.
+1. Work local-first from the sources supplied by the user. Use web research when it materially improves the critique, prior-art framing, or shared working model, or when the user asks for it.
+2. Do not edit manuscript source files. Route prose issues to bounded manuscript markup through `coauthor`.
+3. Before broad document-level work when the target manuscript is unclear, read `.agents/protocols/writing/manuscript_scope.md`.
+4. Before reading, creating, refreshing, or reconciling `AGENTS/RESULTS.md`, read `.agents/protocols/writing/results_contract.md`. Create or refresh the artifact only when shared working memory is needed.
+5. When creating `AGENTS/RESULTS.md` or repairing a structure that no longer supports its scientific content, read [references/results_format.md](./references/results_format.md). Do not load the format for ordinary critique or a targeted refresh.
+6. If `AGENTS/SHARED_LANGUAGE.md` exists, or the work encounters or resolves paper-specific ambiguous terminology, read `.agents/protocols/writing/shared_language.md`. Apply existing language and use `shared-language` for updates.

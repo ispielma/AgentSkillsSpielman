@@ -6,6 +6,7 @@ exclude:
 requires:
   protocols:
     - writing/latex_markup.md
+    - writing/manuscript_scope.md
     - writing/results_contract.md
     - writing/scientific_critique.md
     - writing/shared_language.md

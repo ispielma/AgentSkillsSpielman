@@ -7,15 +7,14 @@ metadata:
 
 # pi-structure
 
-Read `.agents/protocols/writing/scientific_critique.md`, `.agents/protocols/writing/results_contract.md`, and `.agents/protocols/writing/shared_language.md`.
-
 Review the active manuscript scope end-to-end and describe the scientific argument it makes.
 
-1. Read the manuscript autonomously once the scope is clear. If multiple manuscript roots are plausible, ask the user which one is active.
-2. Use `AGENTS/RESULTS.md` according to its provenance and trust state. If it is missing, continue with a manuscript-only structural review and note that limitation.
-3. Write `AGENTS/PI_STRUCTURE.md` with three sections:
+1. Read `.agents/protocols/writing/scientific_critique.md` before evaluating the argument.
+2. If the user did not identify the target manuscript, read `.agents/protocols/writing/manuscript_scope.md`.
+3. If `AGENTS/RESULTS.md` exists, read `.agents/protocols/writing/results_contract.md` and use the artifact according to provenance and trust state. Otherwise continue with a manuscript-only review and note that limitation.
+4. Write `AGENTS/PI_STRUCTURE.md` with three sections:
    - internal structural weaknesses in the draft
    - tensions between the draft and `AGENTS/RESULTS.md`
    - author clarification points
-4. Do not edit manuscript source.
-5. Read and apply `AGENTS/SHARED_LANGUAGE.md` when present. If author discussion resolves terminology, use `shared-language` to record it before finishing.
+5. Do not edit manuscript source.
+6. If `AGENTS/SHARED_LANGUAGE.md` exists, or author discussion encounters or resolves paper-specific ambiguous terminology, read `.agents/protocols/writing/shared_language.md`. Apply existing language and use `shared-language` for updates.

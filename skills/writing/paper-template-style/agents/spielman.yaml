@@ -5,4 +5,4 @@ exclude:
   - "*.pyc"
 requires:
   protocols:
-    - writing/results_contract.md
+    - writing/manuscript_scope.md

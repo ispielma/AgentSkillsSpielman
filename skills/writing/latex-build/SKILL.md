@@ -7,11 +7,9 @@ metadata:
 
 # latex-build
 
-Read `.agents/protocols/writing/results_contract.md` for manuscript-scope discovery.
-
 Build the active manuscript and report whether it is clean, warning-only, or blocked.
 
-1. Build the active manuscript entrypoint. If multiple plausible entrypoints remain, ask the user which one to compile.
+1. If the user did not identify the manuscript entrypoint, read `.agents/protocols/writing/manuscript_scope.md`. Build the resolved entrypoint.
 2. Prefer `latexmk`. If manual passes are needed, use:
    1. `pdflatex <entrypoint>`
    2. `bibtex <basename>`
