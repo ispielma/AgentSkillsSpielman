@@ -17,4 +17,5 @@ Mark up one bounded manuscript region at a time.
 6. If present, use `AGENTS/VOICE.md` to define the expected writing voice.
 7. If the target contains `% AGENT HERE` or existing edit macros, read [references/drafting_marker.md](./references/drafting_marker.md) before changing it.
 8. Keep the change local and reviewable. Do not expand into large unrequested rewrites or update `AGENTS/RESULTS.md`.
-9. After modifying markup, read [eval.md](./eval.md) and run its check until every item passes. Use a separate clean-context checker when available; otherwise self-check and report that no independent checker ran. The checker reports only and does not edit files.
+9. Preserve the starting source before revising layered markup. Before handoff, use [scripts/rollback_latex_edits.py](./scripts/rollback_latex_edits.py) to verify that resolving every `\\edit[old]{new}` to `old`, rejecting every `\\edit{new}`, and rejecting every `\\delete{old}` reproduces that starting source exactly. Use `--strip-agent-baselines` while temporary baseline blocks are present.
+10. After modifying markup, read [eval.md](./eval.md) and run its check until every item passes. Use a separate clean-context checker when available; otherwise self-check and report that no independent checker ran. The checker reports only and does not edit files.

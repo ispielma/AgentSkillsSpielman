@@ -16,3 +16,4 @@ Report each item as pass/fail with a one-sentence reason. Do not edit files.
 10. Any `% AGENT HERE` marker present at handoff is preserved exactly.
 11. When shared language applies, terminology follows settled author-resolved entries or a conflict is surfaced rather than silently normalized.
 12. The markup is sparse enough for the author to review in one pass.
+13. A document-level rollback check confirms that selecting every `old` argument, rejecting pure insertions, and rejecting deletions reproduces the starting source exactly; local inspection of individual macros is not sufficient.
